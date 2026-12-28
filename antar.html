@@ -1,80 +1,45 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GangKu</title>
+<title>Gank ku</title>
 <link rel="manifest" href="antar-manifest.webmanifest">
 <link rel="icon" href="antar-ikon-192.png">
-<meta name="theme-color" content="#ff1493">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="">
+<meta name="theme-color" content="#1f0d19">
 <style>
-:root{--bg:#fff0f7;--card:#fff;--ink:#2a0a1b;--mut:#80526a;--line:#ffc2df;--pri:#ff1493;--on:#1d0010;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#160710;--card:#27101d;--ink:#ffeaf4;--mut:#d59ab8;--line:#5c2342;--pri:#ff3ea5;color-scheme:dark}}
+:root{--bg:#1f0d19;--card:#321529;--ink:#fff0f7;--mut:#e3a9c8;--line:#7a2e59;--pri:#ff3d9e;--on:#1f0d19;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:0 14px 20px}
-h1{margin:0 -14px 14px;padding:20px 18px;background:var(--pri);color:var(--on);font-size:1.8rem;font-weight:800;border-radius:0 0 24px 24px}
-input,textarea,select,button,a.b,label.b{font:inherit;border-radius:14px;padding:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-input,textarea,select{width:100%;min-width:0}label{display:block;margin:10px 0 4px;color:var(--mut)}
-button,a.b,label.b{display:block;text-decoration:none;text-align:center;cursor:pointer;margin:0;color:var(--ink);font-weight:600}
-button.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:800}
-:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.cari{display:grid;gap:8px}#add{width:100%;margin-top:10px;padding:16px;font-size:1.1rem}
-.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.menu button{padding:10px 4px;font-size:.9rem;line-height:1.25}
-#rk,#sum{white-space:pre-line;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
-#sum{border:2px solid var(--pri);font-weight:700}#rk a{margin-top:10px;white-space:normal}
-article{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
-article strong{font-size:1.15rem}article.cod{border:2.5px solid var(--pri)}article input{margin:8px 0 4px}
-article img,#pv{max-width:100%;border-radius:12px;margin-top:8px}
-details{margin-top:18px}summary{padding:12px 0;font-weight:700;cursor:pointer}
-small,#msg{color:var(--mut)}
-#map{height:65vh;border-radius:14px;isolation:isolate}.leaflet-popup-content a{display:inline-block;margin:4px 12px 0 0}
-</style></head><body><main id="kunci" hidden><h1>Aktivasi GangKu</h1><label for="kode">Kode pembeli</label><input id="kode" autocapitalize="characters" autocomplete="off" placeholder="KR-..."><div class="row"><button class="p" id="aktif" style="grid-column:1/-1">Aktifkan HP ini</button></div><p id="kmsg" role="status"></p><small>Perlu internet sekali saja. Satu kode untuk satu HP.</small></main>
-<main id="app" hidden>
-<h1>GangKu</h1>
-<div id="home"><div class="cari"><input id="q" type="search" placeholder="Cari nama, nomor, atau gang" aria-label="Cari">
-<select id="filter" aria-label="Tampilkan"><option value="">Semua alamat</option><option value="antar">Perlu diantar</option><option value="cod">COD belum diantar</option><option value="gagal">Gagal antar</option></select></div>
-<button class="p" id="add">+ Tambah alamat</button>
-<div class="menu"><button id="peta">Peta</button><button id="dekat">Urutkan terdekat</button><button id="rekap">Rekap hari ini</button></div>
-<div id="rk" hidden></div><div id="sum"></div><div id="list"></div>
-<details><summary>Pengaturan dan cadangan</summary><label for="saya_eks">Ekspedisi saya</label><input id="saya_eks" list="eksl" placeholder="Pilih atau ketik">
-<datalist id="eksl"><option>SiCepat</option><option>AnterAja</option><option>SPX Express</option><option>Lazada Logistics</option><option>GTL</option><option>ID Express</option><option>J&amp;T Express</option><option>JNE</option><option>Ninja Xpress</option></datalist>
-<div class="row"><button id="backup">Cadangkan data</button><label class="b">Pulihkan data<input id="restore" type="file" accept=".json,application/json" hidden></label></div></details></div>
+main{max-width:520px;margin:auto;padding:16px}h1{margin:0 0 12px;font-size:1.4rem}
+input,textarea,select,button,a.b,label.b{font:inherit;border-radius:8px;padding:11px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input,textarea,select{width:100%}label{display:block;margin:10px 0 4px;color:var(--mut)}
+button,a.b,label.b{text-decoration:none;text-align:center;cursor:pointer;margin:0;color:var(--ink)}
+button.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+article{background:var(--card);border-left:6px solid var(--line);border-radius:6px;padding:12px;margin-top:12px;overflow-wrap:anywhere}
+article.cod{border-left-color:#ff3d9e}article img,#pv{max-width:100%;border-radius:6px;margin-top:8px}
+#sum{margin:10px 0;font-weight:600}small,#msg{color:var(--mut)}
+h1{color:var(--pri);text-shadow:0 0 10px #ff3d9e}button,a.b,label.b{border-color:var(--pri)}button.p{box-shadow:0 0 12px #ff3d9e}
+</style></head><body><main>
+<h1>Gank ku</h1>
+<div id="home"><input id="q" type="search" placeholder="Cari nama, nomor WA, atau gang" aria-label="Cari">
+<div class="row"><select id="filter" aria-label="Tampilkan"><option value="">Semua pelanggan</option><option value="antar">Perlu diantar</option><option value="cod">COD belum diantar</option></select><button class="p" id="add">Tambah pelanggan</button></div>
+<div id="sum"></div><div id="list"></div>
+<div class="row"><button id="backup">Cadangkan data</button><label class="b">Pulihkan data<input id="restore" type="file" accept=".json,application/json" hidden></label></div></div>
 <form id="f" hidden>
 <label for="nama">Nama</label><input id="nama" required>
 <label for="wa">Nomor WA</label><input id="wa" inputmode="tel">
 <label for="alamat">Alamat, gang, dan patokan</label><textarea id="alamat" rows="3"></textarea>
 <label for="catatan">Catatan (misalnya titip di warung)</label><input id="catatan">
-<label for="eks">Ekspedisi paket ini (kosongkan jika sama dengan ekspedisi saya)</label><input id="eks" list="eksl">
-<label for="st">Paket</label><select id="st"><option value="">Tidak ada paket</option><option value="antar">Perlu diantar</option><option value="selesai">Sudah diantar</option><option value="gagal">Gagal antar</option></select>
+<label for="st">Paket</label><select id="st"><option value="">Tidak ada paket</option><option value="antar">Perlu diantar</option><option value="selesai">Sudah diantar</option></select>
 <label for="cod">Nominal COD (kosongkan jika bukan COD)</label><input id="cod" inputmode="numeric" placeholder="Contoh 150000">
 <label for="lok">Lokasi</label><input id="lok">
-<div class="row"><button type="button" id="gps">Ambil lokasi saya</button><button type="button" id="tandai">Tandai di peta</button></div>
+<div class="row"><button type="button" id="gps">Ambil lokasi saya</button></div>
 <label for="foto">Foto gang atau rumah</label><input id="foto" type="file" accept="image/*"><img id="pv" alt="Foto tersimpan" hidden>
-<div class="row"><button type="button" id="batal">Batal</button><button class="p">Simpan alamat</button></div></form>
-<div id="mv" hidden><p id="info"></p><div id="map"></div>
-<div class="row"><button id="saya">Ke posisi saya</button><button class="p" id="pakai">Pakai titik ini</button></div>
-<div class="row"><button id="tutup" style="grid-column:1/-1">Kembali</button></div></div>
+<div class="row"><button type="button" id="batal">Batal</button><button class="p">Simpan pelanggan</button></div></form>
 <p id="msg" role="status"></p>
 <small>Data tersimpan di HP ini. Cadangkan secara rutin.</small>
 </main>
 <script>
-(()=>{const URL_KODE="https://script.google.com/macros/s/AKfycbxi9NKVEBUQPiPMmVNbQFUzJNCpAUssiWGCpbTYlqCPV_Z6vp_8CC75OhPo9USVFyqT/exec",PUB="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAos1E+LIqGL19nccTYNBg/p6cVUQTK9oFfxVPF/3Gr965rbX2qzIoj462O56ohmlHY3oqcFEYXl+0+kwoPRF/tH33sxlrBLwy+y2xArnwXXyoC7Amzxg80IhOcXJucFs3Kt2wyxXzwsbIxZ885uqXQBe5s+txwbhao0Toi0qxJRMkqzXvjDsvZmGY9LFJaVqQsK8O77PMBmJv95UiiK3hPoVRunP5VRtnxWcS0E9Z7YPohz837wgw4juiHxZvIVu0nxFTABLcKUTGBxwqyxyeB5QX9BRFGFxXs3pyEUvU72e0fMY9OMGkW+N6fm9zeks9w8OmeUyk6+IBKf4x29gvkwIDAQAB";
-const $=id=>document.getElementById(id),bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-const baca=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
-async function sah(hp,sig){try{const k=await crypto.subtle.importKey('spki',bin(PUB),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',k,bin(sig),new TextEncoder().encode('antar:'+hp))}catch(e){return false}}
-function idHp(){let h=baca('hp');if(!h){h=crypto.randomUUID();try{localStorage.setItem('hp',h)}catch(e){}}return h}
-const buka=()=>{$('kunci').hidden=true;$('app').hidden=false};
-sah(baca('hp'),baca('sig')).then(ok=>{if(ok)buka();else $('kunci').hidden=false});
-$('aktif').onclick=async()=>{const kode=$('kode').value.trim(),say=t=>$('kmsg').textContent=t;if(!kode)return say('Isi kode dulu.');
-$('aktif').disabled=true;say('Memeriksa kode…');
-try{const hp=idHp(),j=await(await fetch(URL_KODE+'?kode='+encodeURIComponent(kode)+'&hp='+hp)).json();
-if(j.ok&&await sah(hp,j.sig)){localStorage.setItem('sig',j.sig);buka()}else say(j.pesan||'Aktivasi gagal.')}
-catch(e){say('Server tidak bisa dihubungi. Cek internet.')}$('aktif').disabled=false};
-})();
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
-<script>
-const $=id=>document.getElementById(id),F=['nama','wa','alamat','catatan','st','cod','lok','eks','alasan'];
+const $=id=>document.getElementById(id),F=['nama','wa','alamat','catatan','st','cod','lok'];
 let db,data=[],edit=null,foto='';
 const say=t=>$('msg').textContent=t,rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),today=()=>new Date().toDateString();
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -85,57 +50,21 @@ function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e
 function link(t,u){const a=el('a',t,'b');a.href=u;a.target='_blank';a.rel='noopener';return a}
 function btn(t,fn){const b=el('button',t);b.onclick=fn;return b}
 async function put(d){try{await req(store('readwrite').put(d));data=data.filter(x=>x.id!==d.id).concat(d);return true}catch(e){say('Gagal menyimpan. Cek ruang HP.');return false}}
-function waUrl(d){const c=Number(d.cod)||0,n=(d.wa||'').replace(/\D/g,'').replace(/^0/,'62');
-const x=d.eks||$('saya_eks').value.trim();if(n&&d.st==='gagal')return'https://wa.me/'+n+'?text='+encodeURIComponent('Halo Kak '+d.nama+', saya kurir '+(x||'paket')+'. Paketnya belum berhasil diantar ('+(d.alasan||'ada kendala').toLowerCase()+'). Kapan bisa diterima? Terima kasih.');
-return n&&'https://wa.me/'+n+'?text='+encodeURIComponent('Halo Kak '+d.nama+', saya kurir'+((d.eks||$('saya_eks').value.trim())?' '+(d.eks||$('saya_eks').value.trim()):' paket')+'. Paketnya akan saya antar.'+(c&&d.st==='antar'?' Paket COD, mohon siapkan '+rp(c)+'.':'')+' Terima kasih.')}
-function ruteUrl(d){const to=d.lok||d.alamat;return to&&(/^https?:\/\//i.test(to)?to:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(to))}
-// Titik dari "lat,lng" atau link Google Maps panjang
-function titik(t){t=String(t||'');const m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/(?:^|@|[?&](?:q|query|destination)=)\s*(-?\d+\.\d+)\s*(?:,|%2C)\s*(-?\d+\.\d+)/i);
-return m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180?[+m[1],+m[2]]:null}
-let map,lapis,pin=null,pilih=false;
-const dot=(p,w)=>L.circleMarker(p,{radius:11,color:'#fff',weight:3,fillColor:w,fillOpacity:1});
-function taruh(p){pin=p;lapis.clearLayers();dot(p,'#d93025').addTo(lapis);$('pakai').disabled=false}
-function posisiSaya(){navigator.geolocation?map.locate({setView:true,maxZoom:18,enableHighAccuracy:true,timeout:15000}):say('GPS tidak tersedia.')}
-function bukaPeta(mode){if(!window.L)return say('Peta belum termuat. Sambungkan internet, lalu muat ulang.');
-pilih=mode;pin=null;say('');$('home').hidden=$('f').hidden=true;$('mv').hidden=false;$('pakai').hidden=!mode;$('pakai').disabled=true;scrollTo(0,0);
-if(!map){map=L.map('map').setView([-2.5,118],4);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-lapis=L.layerGroup().addTo(map);map.on('click',e=>{if(pilih)taruh([e.latlng.lat,e.latlng.lng])});map.on('locationerror',()=>say('Lokasi tidak bisa diambil. Nyalakan GPS dan izinkan lokasi.'))}
-map.invalidateSize();lapis.clearLayers();
-const semua=data.map(d=>[d,titik(d.lok)]).filter(x=>x[1]),batas=semua.map(x=>x[1]);
-if(mode){$('info').textContent='Ketuk posisi rumah pelanggan di peta.';const p=titik($('lok').value);
-if(p){taruh(p);map.setView(p,18)}else{if(batas.length)map.fitBounds(batas,{maxZoom:16});posisiSaya()}return}
-$('info').textContent=semua.length+' dari '+data.length+' pelanggan ada di peta. Kuning: COD belum diantar, hijau: perlu diantar, abu-abu: lainnya.';
-for(const [d,p] of semua){const k=el('div'),w=waUrl(d);k.append(el('strong',d.nama),el('div',d.alamat));if(w)k.append(link('Chat WA',w));k.append(link('Rute',ruteUrl(d)));
-dot(p,d.st==='antar'?(Number(d.cod)>0?'#ffb000':'#ff1493'):'#77858b').bindPopup(k).addTo(lapis)}
-if(batas.length)map.fitBounds(batas,{padding:[30,30],maxZoom:17})}
-function tutupPeta(){map.stopLocate();$('mv').hidden=true;$(pilih?'f':'home').hidden=false;say('')}
-$('peta').onclick=()=>bukaPeta(false);$('tandai').onclick=()=>bukaPeta(true);$('saya').onclick=posisiSaya;$('tutup').onclick=tutupPeta;
-$('pakai').onclick=()=>{$('lok').value=pin[0].toFixed(6)+','+pin[1].toFixed(6);tutupPeta();say('Titik terisi. Ketuk Simpan alamat.')};
-let posisi=null;
-function jarak(d){const p=titik(d.lok);if(!posisi||!p)return Infinity;const k=Math.PI/180,a=Math.sin((p[0]-posisi[0])*k/2)**2+Math.cos(p[0]*k)*Math.cos(posisi[0]*k)*Math.sin((p[1]-posisi[1])*k/2)**2;return 12742*Math.asin(Math.sqrt(a))}
-async function ubah(d,x){if(await put({...d,...x}))draw()}
-function gagal(d,r){r.textContent='';for(const a of['Rumah kosong','Minta besok','Alamat tidak ketemu','Uang COD belum ada','Ditolak penerima'])r.append(btn(a,()=>ubah(d,{st:'gagal',alasan:a,tgl:today()})));r.append(btn('Batal',draw))}
-function kembalian(c,a){const i=el('input'),h=el('strong');i.inputMode='numeric';i.placeholder='Uang dari penerima';i.setAttribute('aria-label',i.placeholder);
-i.oninput=()=>{const u=Number(i.value.replace(/\D/g,''));h.textContent=!u?'':u<c?'Kurang '+rp(c-u):'Kembalian '+rp(u-c)};a.append(i,h);i.focus()}
 function draw(){const q=$('q').value.toLowerCase(),v=$('filter').value,L=$('list');L.textContent='';
-let tagih=0,terima=0;for(const d of data){const n=Number(d.cod)||0;if(d.st==='antar'||d.st==='gagal')tagih+=n;if(d.st==='selesai'&&d.tgl===today())terima+=n}
-$('sum').textContent='COD belum ditagih '+rp(tagih)+'\nDiterima hari ini '+rp(terima);
-const hit=data.filter(d=>(d.nama+d.wa+d.alamat).toLowerCase().includes(q)&&(!v||(v==='gagal'?d.st==='gagal':d.st==='antar'&&(v==='antar'||Number(d.cod)>0)))).sort((a,b)=>(posisi&&(jarak(a)-jarak(b)||0))||a.nama.localeCompare(b.nama));
-if(!hit.length)L.append(el('p','Belum ada alamat di daftar ini.'));
+let tagih=0,terima=0;for(const d of data){const n=Number(d.cod)||0;if(d.st==='antar')tagih+=n;if(d.st==='selesai'&&d.tgl===today())terima+=n}
+$('sum').textContent='COD belum ditagih '+rp(tagih)+', diterima hari ini '+rp(terima);
+const hit=data.filter(d=>(d.nama+d.wa+d.alamat).toLowerCase().includes(q)&&(!v||d.st==='antar'&&(v==='antar'||Number(d.cod)>0))).sort((a,b)=>a.nama.localeCompare(b.nama));
+if(!hit.length)L.append(el('p','Tidak ada pelanggan di daftar ini.'));
 for(const d of hit){const c=Number(d.cod)||0,a=el('article','',c&&d.st==='antar'?'cod':'');
 a.append(el('strong',d.nama),el('div',d.alamat),el('small',d.wa));
-const j=jarak(d);if(j<Infinity)a.append(el('div',j<1?Math.round(j*1000)+' m dari Anda':j.toFixed(1)+' km dari Anda'));
 if(d.catatan)a.append(el('div','Catatan: '+d.catatan));
-if(d.st)a.append(el('div',(d.st==='antar'?'Perlu diantar':d.st==='gagal'?'Gagal antar: '+(d.alasan||'-'):'Sudah diantar')+(c?', COD '+rp(c):', bukan COD')));
+if(d.st)a.append(el('div',(d.st==='antar'?'Perlu diantar':'Sudah diantar')+(c?', COD '+rp(c):', bukan COD')));
 if(d.foto){const i=el('img');i.src=d.foto;i.alt='Rumah '+d.nama;a.append(i)}
-const r=el('div','','row'),w=waUrl(d);
-if(w)r.append(link('Chat WA',w));
-const to=ruteUrl(d);if(to)r.append(link('Rute',to));
-if(d.st==='gagal')r.append(btn('Antar lagi',()=>ubah(d,{st:'antar',alasan:'',tgl:''})));
-if(d.st==='antar'){r.append(btn('Gagal antar',()=>gagal(d,r)));if(c){const k=btn('Hitung kembalian',()=>{k.disabled=true;kembalian(c,a)});r.append(k)}}
+const r=el('div','','row'),n=(d.wa||'').replace(/\D/g,'').replace(/^0/,'62');
+if(n)r.append(link('Chat WA','https://wa.me/'+n+'?text='+encodeURIComponent('Halo Kak '+d.nama+', saya kurir SiCepat. Paketnya akan saya antar.'+(c&&d.st==='antar'?' Paket COD, mohon siapkan '+rp(c)+'.':'')+' Terima kasih.')));
+const to=d.lok||d.alamat;if(to)r.append(link('Rute',/^https?:\/\//i.test(to)?to:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(to)));
 if(d.st==='antar')r.append(btn('Tandai diantar',async()=>{if(await put({...d,st:'selesai',tgl:today()}))draw()}));
-else if(d.st!=='gagal')r.append(btn('Paket baru',()=>{open_(d);$('st').value='antar';$('cod').value=$('eks').value=''}));
+else r.append(btn('Paket baru',()=>{open_(d);$('st').value='antar';$('cod').value=''}));
 r.append(btn('Ubah',()=>open_(d)));
 const h=btn('Hapus',async()=>{if(h.textContent==='Hapus'){h.textContent='Yakin hapus?';return}
 try{await req(store('readwrite').delete(d.id));data=data.filter(x=>x.id!==d.id);draw()}catch(e){say('Gagal menghapus.')}});
@@ -143,15 +72,6 @@ r.append(h);a.append(r);L.append(a)}}
 function open_(d){edit=d;$('f').reset();F.forEach(k=>$(k).value=d&&d[k]||'');foto=d&&d.foto||'';show();$('f').hidden=false;$('home').hidden=true;say('');scrollTo(0,0)}
 function show(){$('pv').hidden=!foto;if(foto)$('pv').src=foto}
 function close_(){$('f').hidden=true;$('home').hidden=false;draw()}
-try{$('saya_eks').value=localStorage.getItem('eks')||''}catch(e){}
-$('saya_eks').onchange=()=>{try{localStorage.setItem('eks',$('saya_eks').value.trim())}catch(e){}draw()};
-$('dekat').onclick=()=>{if(posisi){posisi=null;$('dekat').textContent='Urutkan terdekat';return draw()}
-const no=()=>say('Lokasi tidak bisa diambil. Nyalakan GPS dan izinkan lokasi.');if(!navigator.geolocation)return no();say('Mengambil lokasi…');
-navigator.geolocation.getCurrentPosition(p=>{posisi=[p.coords.latitude,p.coords.longitude];$('dekat').textContent='Urutkan nama';say('Diurutkan dari posisi Anda (jarak garis lurus). Yang tanpa titik ada di bawah.');draw()},no,{enableHighAccuracy:true,timeout:15000})};
-$('rekap').onclick=()=>{const k=$('rk');if(!k.hidden){k.hidden=true;return}
-const ok=data.filter(d=>d.st==='selesai'&&d.tgl===today()),g=data.filter(d=>d.st==='gagal'&&d.tgl===today()),sisa=data.filter(d=>d.st==='antar').length;
-const t='Rekap '+new Date().toLocaleDateString('id-ID')+'\nTerkirim: '+ok.length+'\nGagal: '+g.length+g.map(d=>'\n- '+d.nama+': '+d.alasan).join('')+'\nBelum diantar: '+sisa+'\nCOD diterima: '+rp(ok.reduce((n,d)=>n+(Number(d.cod)||0),0));
-k.textContent=t+'\n';k.append(link('Kirim rekap ke WA','https://wa.me/?text='+encodeURIComponent(t)));k.hidden=false};
 $('add').onclick=()=>open_(null);$('batal').onclick=close_;$('q').oninput=draw;$('filter').onchange=draw;
 $('gps').onclick=()=>{const no=()=>say('Lokasi tidak bisa diambil. Nyalakan GPS dan izinkan lokasi.');
 if(!navigator.geolocation)return no();say('Mengambil lokasi…');
@@ -160,7 +80,7 @@ $('foto').onchange=()=>{const f=$('foto').files[0];if(!f)return;const i=new Imag
 i.onload=()=>{const s=Math.min(1,900/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(i.src);show()};
 i.onerror=()=>say('Foto tidak bisa dibaca.');i.src=URL.createObjectURL(f)};
 $('f').onsubmit=async e=>{e.preventDefault();const d={id:edit?edit.id:Date.now(),foto};F.forEach(k=>d[k]=$(k).value.trim());
-d.cod=d.cod.replace(/\D/g,'');d.tgl=d.st==='selesai'||d.st==='gagal'?(edit&&edit.st===d.st&&edit.tgl||today()):'';
+d.cod=d.cod.replace(/\D/g,'');d.tgl=d.st==='selesai'?(edit&&edit.st==='selesai'&&edit.tgl||today()):'';
 if(await put(d)){say('Pelanggan tersimpan.');close_()}};
 $('backup').onclick=()=>{if(!data.length)return say('Belum ada data.');const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='cadangan-kurir-'+new Date().toLocaleDateString('sv')+'.json';a.click();say('Cadangan disimpan di folder Download.')};
 $('restore').onchange=async e=>{try{const L=JSON.parse(await e.target.files[0].text());let n=0;
