@@ -20,7 +20,8 @@ button.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weig
 article{background:var(--card);border-left:6px solid var(--line);border-radius:6px;padding:12px;margin-top:12px;overflow-wrap:anywhere}
 article.cod{border-left-color:#ffb000}article img,#pv{max-width:100%;border-radius:6px;margin-top:8px}
 #sum{margin:10px 0;font-weight:600}small,#msg{color:var(--mut)}
-</style></head><body><main>
+</style></head><body><main id="kunci" hidden><h1>Aktivasi Buku Alamat</h1><label for="kode">Kode pembeli</label><input id="kode" autocapitalize="characters" autocomplete="off" placeholder="KR-..."><div class="row"><button class="p" id="aktif" style="grid-column:1/-1">Aktifkan HP ini</button></div><p id="kmsg" role="status"></p><small>Perlu internet sekali saja. Satu kode untuk satu HP.</small></main>
+<main id="app" hidden>
 <h1>Buku Alamat Kurir</h1>
 <div id="home"><label for="saya_eks" style="margin-top:0">Ekspedisi saya</label><input id="saya_eks" list="eksl" placeholder="Pilih atau ketik" style="margin-bottom:8px">
 <datalist id="eksl"><option>SiCepat</option><option>AnterAja</option><option>SPX Express</option><option>Lazada Logistics</option><option>GTL</option><option>ID Express</option><option>J&amp;T Express</option><option>JNE</option><option>Ninja Xpress</option></datalist><input id="q" type="search" placeholder="Cari nama, nomor WA, atau gang" aria-label="Cari">
@@ -46,6 +47,21 @@ article.cod{border-left-color:#ffb000}article img,#pv{max-width:100%;border-radi
 <p id="msg" role="status"></p>
 <small>Data tersimpan di HP ini. Cadangkan secara rutin.</small>
 </main>
+<script>
+(()=>{const URL_KODE="https://script.google.com/macros/s/AKfycbxi9NKVEBUQPiPMmVNbQFUzJNCpAUssiWGCpbTYlqCPV_Z6vp_8CC75OhPo9USVFyqT/exec",PUB="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAos1E+LIqGL19nccTYNBg/p6cVUQTK9oFfxVPF/3Gr965rbX2qzIoj462O56ohmlHY3oqcFEYXl+0+kwoPRF/tH33sxlrBLwy+y2xArnwXXyoC7Amzxg80IhOcXJucFs3Kt2wyxXzwsbIxZ885uqXQBe5s+txwbhao0Toi0qxJRMkqzXvjDsvZmGY9LFJaVqQsK8O77PMBmJv95UiiK3hPoVRunP5VRtnxWcS0E9Z7YPohz837wgw4juiHxZvIVu0nxFTABLcKUTGBxwqyxyeB5QX9BRFGFxXs3pyEUvU72e0fMY9OMGkW+N6fm9zeks9w8OmeUyk6+IBKf4x29gvkwIDAQAB";
+const $=id=>document.getElementById(id),bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const baca=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+async function sah(hp,sig){try{const k=await crypto.subtle.importKey('spki',bin(PUB),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',k,bin(sig),new TextEncoder().encode('antar:'+hp))}catch(e){return false}}
+function idHp(){let h=baca('hp');if(!h){h=crypto.randomUUID();try{localStorage.setItem('hp',h)}catch(e){}}return h}
+const buka=()=>{$('kunci').hidden=true;$('app').hidden=false};
+sah(baca('hp'),baca('sig')).then(ok=>{if(ok)buka();else $('kunci').hidden=false});
+$('aktif').onclick=async()=>{const kode=$('kode').value.trim(),say=t=>$('kmsg').textContent=t;if(!kode)return say('Isi kode dulu.');
+$('aktif').disabled=true;say('Memeriksa kode…');
+try{const hp=idHp(),j=await(await fetch(URL_KODE+'?kode='+encodeURIComponent(kode)+'&hp='+hp)).json();
+if(j.ok&&await sah(hp,j.sig)){localStorage.setItem('sig',j.sig);buka()}else say(j.pesan||'Aktivasi gagal.')}
+catch(e){say('Server tidak bisa dihubungi. Cek internet.')}$('aktif').disabled=false};
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
 <script>
 const $=id=>document.getElementById(id),F=['nama','wa','alamat','catatan','st','cod','lok','eks'];
