@@ -1,36 +1,44 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buku Alamat Kurir</title>
+<title>GangKu</title>
 <link rel="manifest" href="antar-manifest.webmanifest">
 <link rel="icon" href="antar-ikon-192.png">
-<meta name="theme-color" content="#0b6e63">
+<meta name="theme-color" content="#ff1493">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="">
 <style>
-#map{height:65vh;border-radius:8px;isolation:isolate}.leaflet-popup-content a{display:inline-block;margin:4px 12px 0 0}
-:root{--bg:#eef1f0;--card:#fff;--ink:#17242b;--mut:#5b6b72;--line:#cdd6d4;--pri:#0b6e63;--on:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#10191e;--card:#1a272e;--ink:#e8efed;--mut:#9db0b6;--line:#334750;--pri:#4cc3b2;--on:#08201d;color-scheme:dark}}
+:root{--bg:#fff0f7;--card:#fff;--ink:#2a0a1b;--mut:#80526a;--line:#ffc2df;--pri:#ff1493;--on:#1d0010;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#160710;--card:#27101d;--ink:#ffeaf4;--mut:#d59ab8;--line:#5c2342;--pri:#ff3ea5;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:16px}h1{margin:0 0 12px;font-size:1.4rem}
-input,textarea,select,button,a.b,label.b{font:inherit;border-radius:8px;padding:11px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-input,textarea,select{width:100%}label{display:block;margin:10px 0 4px;color:var(--mut)}
-button,a.b,label.b{text-decoration:none;text-align:center;cursor:pointer;margin:0;color:var(--ink)}
-button.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:600}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-article{background:var(--card);border-left:6px solid var(--line);border-radius:6px;padding:12px;margin-top:12px;overflow-wrap:anywhere}
-article.cod{border-left-color:#ffb000}article img,#pv{max-width:100%;border-radius:6px;margin-top:8px}
-#sum{margin:10px 0;font-weight:600}small,#msg{color:var(--mut)}
-</style></head><body><main id="kunci" hidden><h1>Aktivasi Buku Alamat</h1><label for="kode">Kode pembeli</label><input id="kode" autocapitalize="characters" autocomplete="off" placeholder="KR-..."><div class="row"><button class="p" id="aktif" style="grid-column:1/-1">Aktifkan HP ini</button></div><p id="kmsg" role="status"></p><small>Perlu internet sekali saja. Satu kode untuk satu HP.</small></main>
+main{max-width:520px;margin:auto;padding:0 14px 20px}
+h1{margin:0 -14px 14px;padding:20px 18px;background:var(--pri);color:var(--on);font-size:1.8rem;font-weight:800;border-radius:0 0 24px 24px}
+input,textarea,select,button,a.b,label.b{font:inherit;border-radius:14px;padding:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input,textarea,select{width:100%;min-width:0}label{display:block;margin:10px 0 4px;color:var(--mut)}
+button,a.b,label.b{display:block;text-decoration:none;text-align:center;cursor:pointer;margin:0;color:var(--ink);font-weight:600}
+button.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:800}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cari{display:grid;gap:8px}#add{width:100%;margin-top:10px;padding:16px;font-size:1.1rem}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.menu button{padding:10px 4px;font-size:.9rem;line-height:1.25}
+#rk,#sum{white-space:pre-line;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+#sum{border:2px solid var(--pri);font-weight:700}#rk a{margin-top:10px;white-space:normal}
+article{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+article strong{font-size:1.15rem}article.cod{border:2.5px solid var(--pri)}article input{margin:8px 0 4px}
+article img,#pv{max-width:100%;border-radius:12px;margin-top:8px}
+details{margin-top:18px}summary{padding:12px 0;font-weight:700;cursor:pointer}
+small,#msg{color:var(--mut)}
+#map{height:65vh;border-radius:14px;isolation:isolate}.leaflet-popup-content a{display:inline-block;margin:4px 12px 0 0}
+</style></head><body><main id="kunci" hidden><h1>Aktivasi GangKu</h1><label for="kode">Kode pembeli</label><input id="kode" autocapitalize="characters" autocomplete="off" placeholder="KR-..."><div class="row"><button class="p" id="aktif" style="grid-column:1/-1">Aktifkan HP ini</button></div><p id="kmsg" role="status"></p><small>Perlu internet sekali saja. Satu kode untuk satu HP.</small></main>
 <main id="app" hidden>
-<h1>Buku Alamat Kurir</h1>
-<div id="home"><label for="saya_eks" style="margin-top:0">Ekspedisi saya</label><input id="saya_eks" list="eksl" placeholder="Pilih atau ketik" style="margin-bottom:8px">
-<datalist id="eksl"><option>SiCepat</option><option>AnterAja</option><option>SPX Express</option><option>Lazada Logistics</option><option>GTL</option><option>ID Express</option><option>J&amp;T Express</option><option>JNE</option><option>Ninja Xpress</option></datalist><input id="q" type="search" placeholder="Cari nama, nomor WA, atau gang" aria-label="Cari">
-<div class="row"><select id="filter" aria-label="Tampilkan"><option value="">Semua pelanggan</option><option value="antar">Perlu diantar</option><option value="cod">COD belum diantar</option><option value="gagal">Gagal antar</option></select><button class="p" id="add">Tambah pelanggan</button></div>
-<div class="row"><button id="peta" style="grid-column:1/-1">Peta semua pelanggan</button></div>
-<div class="row"><button id="dekat">Urutkan terdekat</button><button id="rekap">Rekap hari ini</button></div>
-<div id="rk" hidden style="white-space:pre-line;margin-top:8px"></div>
-<div id="sum"></div><div id="list"></div>
-<div class="row"><button id="backup">Cadangkan data</button><label class="b">Pulihkan data<input id="restore" type="file" accept=".json,application/json" hidden></label></div></div>
+<h1>GangKu</h1>
+<div id="home"><div class="cari"><input id="q" type="search" placeholder="Cari nama, nomor, atau gang" aria-label="Cari">
+<select id="filter" aria-label="Tampilkan"><option value="">Semua alamat</option><option value="antar">Perlu diantar</option><option value="cod">COD belum diantar</option><option value="gagal">Gagal antar</option></select></div>
+<button class="p" id="add">+ Tambah alamat</button>
+<div class="menu"><button id="peta">Peta</button><button id="dekat">Urutkan terdekat</button><button id="rekap">Rekap hari ini</button></div>
+<div id="rk" hidden></div><div id="sum"></div><div id="list"></div>
+<details><summary>Pengaturan dan cadangan</summary><label for="saya_eks">Ekspedisi saya</label><input id="saya_eks" list="eksl" placeholder="Pilih atau ketik">
+<datalist id="eksl"><option>SiCepat</option><option>AnterAja</option><option>SPX Express</option><option>Lazada Logistics</option><option>GTL</option><option>ID Express</option><option>J&amp;T Express</option><option>JNE</option><option>Ninja Xpress</option></datalist>
+<div class="row"><button id="backup">Cadangkan data</button><label class="b">Pulihkan data<input id="restore" type="file" accept=".json,application/json" hidden></label></div></details></div>
 <form id="f" hidden>
 <label for="nama">Nama</label><input id="nama" required>
 <label for="wa">Nomor WA</label><input id="wa" inputmode="tel">
@@ -42,7 +50,7 @@ article.cod{border-left-color:#ffb000}article img,#pv{max-width:100%;border-radi
 <label for="lok">Lokasi</label><input id="lok">
 <div class="row"><button type="button" id="gps">Ambil lokasi saya</button><button type="button" id="tandai">Tandai di peta</button></div>
 <label for="foto">Foto gang atau rumah</label><input id="foto" type="file" accept="image/*"><img id="pv" alt="Foto tersimpan" hidden>
-<div class="row"><button type="button" id="batal">Batal</button><button class="p">Simpan pelanggan</button></div></form>
+<div class="row"><button type="button" id="batal">Batal</button><button class="p">Simpan alamat</button></div></form>
 <div id="mv" hidden><p id="info"></p><div id="map"></div>
 <div class="row"><button id="saya">Ke posisi saya</button><button class="p" id="pakai">Pakai titik ini</button></div>
 <div class="row"><button id="tutup" style="grid-column:1/-1">Kembali</button></div></div>
@@ -99,11 +107,11 @@ if(mode){$('info').textContent='Ketuk posisi rumah pelanggan di peta.';const p=t
 if(p){taruh(p);map.setView(p,18)}else{if(batas.length)map.fitBounds(batas,{maxZoom:16});posisiSaya()}return}
 $('info').textContent=semua.length+' dari '+data.length+' pelanggan ada di peta. Kuning: COD belum diantar, hijau: perlu diantar, abu-abu: lainnya.';
 for(const [d,p] of semua){const k=el('div'),w=waUrl(d);k.append(el('strong',d.nama),el('div',d.alamat));if(w)k.append(link('Chat WA',w));k.append(link('Rute',ruteUrl(d)));
-dot(p,d.st==='antar'?(Number(d.cod)>0?'#ffb000':'#0b6e63'):'#77858b').bindPopup(k).addTo(lapis)}
+dot(p,d.st==='antar'?(Number(d.cod)>0?'#ffb000':'#ff1493'):'#77858b').bindPopup(k).addTo(lapis)}
 if(batas.length)map.fitBounds(batas,{padding:[30,30],maxZoom:17})}
 function tutupPeta(){map.stopLocate();$('mv').hidden=true;$(pilih?'f':'home').hidden=false;say('')}
 $('peta').onclick=()=>bukaPeta(false);$('tandai').onclick=()=>bukaPeta(true);$('saya').onclick=posisiSaya;$('tutup').onclick=tutupPeta;
-$('pakai').onclick=()=>{$('lok').value=pin[0].toFixed(6)+','+pin[1].toFixed(6);tutupPeta();say('Titik terisi. Ketuk Simpan pelanggan.')};
+$('pakai').onclick=()=>{$('lok').value=pin[0].toFixed(6)+','+pin[1].toFixed(6);tutupPeta();say('Titik terisi. Ketuk Simpan alamat.')};
 let posisi=null;
 function jarak(d){const p=titik(d.lok);if(!posisi||!p)return Infinity;const k=Math.PI/180,a=Math.sin((p[0]-posisi[0])*k/2)**2+Math.cos(p[0]*k)*Math.cos(posisi[0]*k)*Math.sin((p[1]-posisi[1])*k/2)**2;return 12742*Math.asin(Math.sqrt(a))}
 async function ubah(d,x){if(await put({...d,...x}))draw()}
@@ -112,9 +120,9 @@ function kembalian(c,a){const i=el('input'),h=el('strong');i.inputMode='numeric'
 i.oninput=()=>{const u=Number(i.value.replace(/\D/g,''));h.textContent=!u?'':u<c?'Kurang '+rp(c-u):'Kembalian '+rp(u-c)};a.append(i,h);i.focus()}
 function draw(){const q=$('q').value.toLowerCase(),v=$('filter').value,L=$('list');L.textContent='';
 let tagih=0,terima=0;for(const d of data){const n=Number(d.cod)||0;if(d.st==='antar'||d.st==='gagal')tagih+=n;if(d.st==='selesai'&&d.tgl===today())terima+=n}
-$('sum').textContent='COD belum ditagih '+rp(tagih)+', diterima hari ini '+rp(terima);
+$('sum').textContent='COD belum ditagih '+rp(tagih)+'\nDiterima hari ini '+rp(terima);
 const hit=data.filter(d=>(d.nama+d.wa+d.alamat).toLowerCase().includes(q)&&(!v||(v==='gagal'?d.st==='gagal':d.st==='antar'&&(v==='antar'||Number(d.cod)>0)))).sort((a,b)=>(posisi&&(jarak(a)-jarak(b)||0))||a.nama.localeCompare(b.nama));
-if(!hit.length)L.append(el('p','Tidak ada pelanggan di daftar ini.'));
+if(!hit.length)L.append(el('p','Belum ada alamat di daftar ini.'));
 for(const d of hit){const c=Number(d.cod)||0,a=el('article','',c&&d.st==='antar'?'cod':'');
 a.append(el('strong',d.nama),el('div',d.alamat),el('small',d.wa));
 const j=jarak(d);if(j<Infinity)a.append(el('div',j<1?Math.round(j*1000)+' m dari Anda':j.toFixed(1)+' km dari Anda'));
