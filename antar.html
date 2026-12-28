@@ -25,8 +25,10 @@ article.cod{border-left-color:#ffb000}article img,#pv{max-width:100%;border-radi
 <h1>Buku Alamat Kurir</h1>
 <div id="home"><label for="saya_eks" style="margin-top:0">Ekspedisi saya</label><input id="saya_eks" list="eksl" placeholder="Pilih atau ketik" style="margin-bottom:8px">
 <datalist id="eksl"><option>SiCepat</option><option>AnterAja</option><option>SPX Express</option><option>Lazada Logistics</option><option>GTL</option><option>ID Express</option><option>J&amp;T Express</option><option>JNE</option><option>Ninja Xpress</option></datalist><input id="q" type="search" placeholder="Cari nama, nomor WA, atau gang" aria-label="Cari">
-<div class="row"><select id="filter" aria-label="Tampilkan"><option value="">Semua pelanggan</option><option value="antar">Perlu diantar</option><option value="cod">COD belum diantar</option></select><button class="p" id="add">Tambah pelanggan</button></div>
+<div class="row"><select id="filter" aria-label="Tampilkan"><option value="">Semua pelanggan</option><option value="antar">Perlu diantar</option><option value="cod">COD belum diantar</option><option value="gagal">Gagal antar</option></select><button class="p" id="add">Tambah pelanggan</button></div>
 <div class="row"><button id="peta" style="grid-column:1/-1">Peta semua pelanggan</button></div>
+<div class="row"><button id="dekat">Urutkan terdekat</button><button id="rekap">Rekap hari ini</button></div>
+<div id="rk" hidden style="white-space:pre-line;margin-top:8px"></div>
 <div id="sum"></div><div id="list"></div>
 <div class="row"><button id="backup">Cadangkan data</button><label class="b">Pulihkan data<input id="restore" type="file" accept=".json,application/json" hidden></label></div></div>
 <form id="f" hidden>
@@ -35,7 +37,7 @@ article.cod{border-left-color:#ffb000}article img,#pv{max-width:100%;border-radi
 <label for="alamat">Alamat, gang, dan patokan</label><textarea id="alamat" rows="3"></textarea>
 <label for="catatan">Catatan (misalnya titip di warung)</label><input id="catatan">
 <label for="eks">Ekspedisi paket ini (kosongkan jika sama dengan ekspedisi saya)</label><input id="eks" list="eksl">
-<label for="st">Paket</label><select id="st"><option value="">Tidak ada paket</option><option value="antar">Perlu diantar</option><option value="selesai">Sudah diantar</option></select>
+<label for="st">Paket</label><select id="st"><option value="">Tidak ada paket</option><option value="antar">Perlu diantar</option><option value="selesai">Sudah diantar</option><option value="gagal">Gagal antar</option></select>
 <label for="cod">Nominal COD (kosongkan jika bukan COD)</label><input id="cod" inputmode="numeric" placeholder="Contoh 150000">
 <label for="lok">Lokasi</label><input id="lok">
 <div class="row"><button type="button" id="gps">Ambil lokasi saya</button><button type="button" id="tandai">Tandai di peta</button></div>
@@ -64,7 +66,7 @@ catch(e){say('Server tidak bisa dihubungi. Cek internet.')}$('aktif').disabled=f
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
 <script>
-const $=id=>document.getElementById(id),F=['nama','wa','alamat','catatan','st','cod','lok','eks'];
+const $=id=>document.getElementById(id),F=['nama','wa','alamat','catatan','st','cod','lok','eks','alasan'];
 let db,data=[],edit=null,foto='';
 const say=t=>$('msg').textContent=t,rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),today=()=>new Date().toDateString();
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -76,6 +78,7 @@ function link(t,u){const a=el('a',t,'b');a.href=u;a.target='_blank';a.rel='noope
 function btn(t,fn){const b=el('button',t);b.onclick=fn;return b}
 async function put(d){try{await req(store('readwrite').put(d));data=data.filter(x=>x.id!==d.id).concat(d);return true}catch(e){say('Gagal menyimpan. Cek ruang HP.');return false}}
 function waUrl(d){const c=Number(d.cod)||0,n=(d.wa||'').replace(/\D/g,'').replace(/^0/,'62');
+const x=d.eks||$('saya_eks').value.trim();if(n&&d.st==='gagal')return'https://wa.me/'+n+'?text='+encodeURIComponent('Halo Kak '+d.nama+', saya kurir '+(x||'paket')+'. Paketnya belum berhasil diantar ('+(d.alasan||'ada kendala').toLowerCase()+'). Kapan bisa diterima? Terima kasih.');
 return n&&'https://wa.me/'+n+'?text='+encodeURIComponent('Halo Kak '+d.nama+', saya kurir'+((d.eks||$('saya_eks').value.trim())?' '+(d.eks||$('saya_eks').value.trim()):' paket')+'. Paketnya akan saya antar.'+(c&&d.st==='antar'?' Paket COD, mohon siapkan '+rp(c)+'.':'')+' Terima kasih.')}
 function ruteUrl(d){const to=d.lok||d.alamat;return to&&(/^https?:\/\//i.test(to)?to:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(to))}
 // Titik dari "lat,lng" atau link Google Maps panjang
@@ -101,21 +104,30 @@ if(batas.length)map.fitBounds(batas,{padding:[30,30],maxZoom:17})}
 function tutupPeta(){map.stopLocate();$('mv').hidden=true;$(pilih?'f':'home').hidden=false;say('')}
 $('peta').onclick=()=>bukaPeta(false);$('tandai').onclick=()=>bukaPeta(true);$('saya').onclick=posisiSaya;$('tutup').onclick=tutupPeta;
 $('pakai').onclick=()=>{$('lok').value=pin[0].toFixed(6)+','+pin[1].toFixed(6);tutupPeta();say('Titik terisi. Ketuk Simpan pelanggan.')};
+let posisi=null;
+function jarak(d){const p=titik(d.lok);if(!posisi||!p)return Infinity;const k=Math.PI/180,a=Math.sin((p[0]-posisi[0])*k/2)**2+Math.cos(p[0]*k)*Math.cos(posisi[0]*k)*Math.sin((p[1]-posisi[1])*k/2)**2;return 12742*Math.asin(Math.sqrt(a))}
+async function ubah(d,x){if(await put({...d,...x}))draw()}
+function gagal(d,r){r.textContent='';for(const a of['Rumah kosong','Minta besok','Alamat tidak ketemu','Uang COD belum ada','Ditolak penerima'])r.append(btn(a,()=>ubah(d,{st:'gagal',alasan:a,tgl:today()})));r.append(btn('Batal',draw))}
+function kembalian(c,a){const i=el('input'),h=el('strong');i.inputMode='numeric';i.placeholder='Uang dari penerima';i.setAttribute('aria-label',i.placeholder);
+i.oninput=()=>{const u=Number(i.value.replace(/\D/g,''));h.textContent=!u?'':u<c?'Kurang '+rp(c-u):'Kembalian '+rp(u-c)};a.append(i,h);i.focus()}
 function draw(){const q=$('q').value.toLowerCase(),v=$('filter').value,L=$('list');L.textContent='';
-let tagih=0,terima=0;for(const d of data){const n=Number(d.cod)||0;if(d.st==='antar')tagih+=n;if(d.st==='selesai'&&d.tgl===today())terima+=n}
+let tagih=0,terima=0;for(const d of data){const n=Number(d.cod)||0;if(d.st==='antar'||d.st==='gagal')tagih+=n;if(d.st==='selesai'&&d.tgl===today())terima+=n}
 $('sum').textContent='COD belum ditagih '+rp(tagih)+', diterima hari ini '+rp(terima);
-const hit=data.filter(d=>(d.nama+d.wa+d.alamat).toLowerCase().includes(q)&&(!v||d.st==='antar'&&(v==='antar'||Number(d.cod)>0))).sort((a,b)=>a.nama.localeCompare(b.nama));
+const hit=data.filter(d=>(d.nama+d.wa+d.alamat).toLowerCase().includes(q)&&(!v||(v==='gagal'?d.st==='gagal':d.st==='antar'&&(v==='antar'||Number(d.cod)>0)))).sort((a,b)=>(posisi&&(jarak(a)-jarak(b)||0))||a.nama.localeCompare(b.nama));
 if(!hit.length)L.append(el('p','Tidak ada pelanggan di daftar ini.'));
 for(const d of hit){const c=Number(d.cod)||0,a=el('article','',c&&d.st==='antar'?'cod':'');
 a.append(el('strong',d.nama),el('div',d.alamat),el('small',d.wa));
+const j=jarak(d);if(j<Infinity)a.append(el('div',j<1?Math.round(j*1000)+' m dari Anda':j.toFixed(1)+' km dari Anda'));
 if(d.catatan)a.append(el('div','Catatan: '+d.catatan));
-if(d.st)a.append(el('div',(d.st==='antar'?'Perlu diantar':'Sudah diantar')+(c?', COD '+rp(c):', bukan COD')));
+if(d.st)a.append(el('div',(d.st==='antar'?'Perlu diantar':d.st==='gagal'?'Gagal antar: '+(d.alasan||'-'):'Sudah diantar')+(c?', COD '+rp(c):', bukan COD')));
 if(d.foto){const i=el('img');i.src=d.foto;i.alt='Rumah '+d.nama;a.append(i)}
 const r=el('div','','row'),w=waUrl(d);
 if(w)r.append(link('Chat WA',w));
 const to=ruteUrl(d);if(to)r.append(link('Rute',to));
+if(d.st==='gagal')r.append(btn('Antar lagi',()=>ubah(d,{st:'antar',alasan:'',tgl:''})));
+if(d.st==='antar'){r.append(btn('Gagal antar',()=>gagal(d,r)));if(c){const k=btn('Hitung kembalian',()=>{k.disabled=true;kembalian(c,a)});r.append(k)}}
 if(d.st==='antar')r.append(btn('Tandai diantar',async()=>{if(await put({...d,st:'selesai',tgl:today()}))draw()}));
-else r.append(btn('Paket baru',()=>{open_(d);$('st').value='antar';$('cod').value=$('eks').value=''}));
+else if(d.st!=='gagal')r.append(btn('Paket baru',()=>{open_(d);$('st').value='antar';$('cod').value=$('eks').value=''}));
 r.append(btn('Ubah',()=>open_(d)));
 const h=btn('Hapus',async()=>{if(h.textContent==='Hapus'){h.textContent='Yakin hapus?';return}
 try{await req(store('readwrite').delete(d.id));data=data.filter(x=>x.id!==d.id);draw()}catch(e){say('Gagal menghapus.')}});
@@ -125,6 +137,13 @@ function show(){$('pv').hidden=!foto;if(foto)$('pv').src=foto}
 function close_(){$('f').hidden=true;$('home').hidden=false;draw()}
 try{$('saya_eks').value=localStorage.getItem('eks')||''}catch(e){}
 $('saya_eks').onchange=()=>{try{localStorage.setItem('eks',$('saya_eks').value.trim())}catch(e){}draw()};
+$('dekat').onclick=()=>{if(posisi){posisi=null;$('dekat').textContent='Urutkan terdekat';return draw()}
+const no=()=>say('Lokasi tidak bisa diambil. Nyalakan GPS dan izinkan lokasi.');if(!navigator.geolocation)return no();say('Mengambil lokasi…');
+navigator.geolocation.getCurrentPosition(p=>{posisi=[p.coords.latitude,p.coords.longitude];$('dekat').textContent='Urutkan nama';say('Diurutkan dari posisi Anda (jarak garis lurus). Yang tanpa titik ada di bawah.');draw()},no,{enableHighAccuracy:true,timeout:15000})};
+$('rekap').onclick=()=>{const k=$('rk');if(!k.hidden){k.hidden=true;return}
+const ok=data.filter(d=>d.st==='selesai'&&d.tgl===today()),g=data.filter(d=>d.st==='gagal'&&d.tgl===today()),sisa=data.filter(d=>d.st==='antar').length;
+const t='Rekap '+new Date().toLocaleDateString('id-ID')+'\nTerkirim: '+ok.length+'\nGagal: '+g.length+g.map(d=>'\n- '+d.nama+': '+d.alasan).join('')+'\nBelum diantar: '+sisa+'\nCOD diterima: '+rp(ok.reduce((n,d)=>n+(Number(d.cod)||0),0));
+k.textContent=t+'\n';k.append(link('Kirim rekap ke WA','https://wa.me/?text='+encodeURIComponent(t)));k.hidden=false};
 $('add').onclick=()=>open_(null);$('batal').onclick=close_;$('q').oninput=draw;$('filter').onchange=draw;
 $('gps').onclick=()=>{const no=()=>say('Lokasi tidak bisa diambil. Nyalakan GPS dan izinkan lokasi.');
 if(!navigator.geolocation)return no();say('Mengambil lokasi…');
@@ -133,7 +152,7 @@ $('foto').onchange=()=>{const f=$('foto').files[0];if(!f)return;const i=new Imag
 i.onload=()=>{const s=Math.min(1,900/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(i.src);show()};
 i.onerror=()=>say('Foto tidak bisa dibaca.');i.src=URL.createObjectURL(f)};
 $('f').onsubmit=async e=>{e.preventDefault();const d={id:edit?edit.id:Date.now(),foto};F.forEach(k=>d[k]=$(k).value.trim());
-d.cod=d.cod.replace(/\D/g,'');d.tgl=d.st==='selesai'?(edit&&edit.st==='selesai'&&edit.tgl||today()):'';
+d.cod=d.cod.replace(/\D/g,'');d.tgl=d.st==='selesai'||d.st==='gagal'?(edit&&edit.st===d.st&&edit.tgl||today()):'';
 if(await put(d)){say('Pelanggan tersimpan.');close_()}};
 $('backup').onclick=()=>{if(!data.length)return say('Belum ada data.');const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='cadangan-kurir-'+new Date().toLocaleDateString('sv')+'.json';a.click();say('Cadangan disimpan di folder Download.')};
 $('restore').onchange=async e=>{try{const L=JSON.parse(await e.target.files[0].text());let n=0;
