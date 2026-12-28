@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buku Alamat Kurir</title>
+<meta name="claude:search" content="Buku alamat untuk kurir. Simpan pelanggan, nomor WhatsApp, patokan, lokasi, dan foto rumah, lalu cari, chat, atau buka rute. Data disimpan di HP.">
+<style>
+:root{--bg:#eef1f0;--card:#fff;--ink:#17242b;--mut:#5b6b72;--line:#cdd6d4;--pri:#0b6e63;--on:#fff;--tag:#ffd23f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191e;--card:#1a272e;--ink:#e8efed;--mut:#9db0b6;--line:#334750;--pri:#4cc3b2;--on:#08201d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10191e;--card:#1a272e;--ink:#e8efed;--mut:#9db0b6;--line:#334750;--pri:#4cc3b2;--on:#08201d;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1{margin:0 0 12px;font-size:1.5rem}
+input,textarea,button,a.b{font:inherit;border-radius:8px;padding:11px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input,textarea{width:100%}label{display:block;margin:10px 0 4px;color:var(--mut)}
+button,a.b{text-decoration:none;text-align:center;cursor:pointer}.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:600}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+article{background:var(--card);border-left:6px solid var(--tag);border-radius:6px;padding:12px;margin-top:12px;overflow-wrap:anywhere}
+article img,#pv{max-width:100%;border-radius:6px;margin-top:8px}small,#msg{color:var(--mut)}
+</style></head><body><main>
+<h1>Buku Alamat Kurir</h1>
+<div id="home"><input id="q" type="search" placeholder="Cari nama, nomor WA, atau gang" aria-label="Cari">
+<div class="row"><button class="p" id="add">Tambah pelanggan</button></div><div id="list"></div></div>
+<form id="f" hidden>
+<label for="nama">Nama</label><input id="nama" required>
+<label for="wa">Nomor WA</label><input id="wa" inputmode="tel">
+<label for="alamat">Alamat, gang, dan patokan</label><textarea id="alamat" rows="3"></textarea>
+<label for="lok">Lokasi (koordinat atau tautan Google Maps)</label><input id="lok">
+<div class="row"><button type="button" id="gps">Ambil lokasi saya</button></div>
+<label for="foto">Foto gang atau rumah</label><input id="foto" type="file" accept="image/*"><img id="pv" alt="Foto tersimpan" hidden>
+<div class="row"><button type="button" id="batal">Batal</button><button class="p">Simpan pelanggan</button></div></form>
+<p id="msg" role="status"></p>
+<small>Data tersimpan hanya di browser HP ini. Menghapus data browser akan menghapusnya.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id),F=['nama','wa','alamat','lok'];
+let db,data=[],edit=null,foto='';
+const say=t=>$('msg').textContent=t;
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=m=>db.transaction('p',m).objectStore('p');
+(async()=>{try{const o=indexedDB.open('kurir',1);o.onupgradeneeded=()=>o.result.createObjectStore('p',{keyPath:'id'});db=await req(o);data=await req(store('readonly').getAll())}catch(e){say('Penyimpanan tidak bisa dibuka. Coba buka di Chrome, bukan mode penyamaran.')}draw()})();
+function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+function link(t,u){const a=el('a',t,'b');a.href=u;a.target='_blank';a.rel='noopener';return a}
+function draw(){const q=$('q').value.toLowerCase(),L=$('list');L.textContent='';
+const hit=data.filter(d=>(d.nama+d.wa+d.alamat).toLowerCase().includes(q)).sort((a,b)=>a.nama.localeCompare(b.nama));
+if(!hit.length)L.append(el('p',data.length?'Tidak ada yang cocok.':'Belum ada pelanggan. Tambahkan saat kamu sampai di rumahnya.'));
+for(const d of hit){const a=el('article');a.append(el('strong',d.nama),el('div',d.alamat),el('small',d.wa));
+if(d.foto){const i=el('img');i.src=d.foto;i.alt='Rumah '+d.nama;a.append(i)}
+const r=el('div','','row'),n=(d.wa||'').replace(/\D/g,'').replace(/^0/,'62');
+if(n)r.append(link('Chat WA','https://wa.me/'+n));
+const to=d.lok||d.alamat;if(to)r.append(link('Rute',/^https?:\/\//i.test(to)?to:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(to)));
+const u=el('button','Ubah');u.onclick=()=>open_(d);
+const h=el('button','Hapus');h.onclick=async()=>{if(h.textContent==='Hapus'){h.textContent='Yakin hapus?';return}
+try{await req(store('readwrite').delete(d.id));data=data.filter(x=>x!==d);draw()}catch(e){say('Gagal menghapus.')}};
+r.append(u,h);a.append(r);L.append(a)}}
+function open_(d){edit=d;$('f').reset();F.forEach(k=>$(k).value=d?d[k]:'');foto=d?d.foto:'';show();$('f').hidden=false;$('home').hidden=true;say('')}
+function show(){$('pv').hidden=!foto;if(foto)$('pv').src=foto}
+function close_(){$('f').hidden=true;$('home').hidden=false;draw()}
+$('add').onclick=()=>open_(null);$('batal').onclick=close_;$('q').oninput=draw;
+$('gps').onclick=()=>{const no=()=>say('Lokasi tidak bisa diambil. Salin tautan lokasi dari Google Maps, lalu tempel di kolom Lokasi.');
+if(!navigator.geolocation)return no();say('Mengambil lokasi…');
+navigator.geolocation.getCurrentPosition(p=>{$('lok').value=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);say('Lokasi terisi.')},no,{enableHighAccuracy:true,timeout:10000})};
+$('foto').onchange=()=>{const f=$('foto').files[0];if(!f)return;const i=new Image();
+i.onload=()=>{const s=Math.min(1,900/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(i.src);show()};
+i.onerror=()=>say('Foto tidak bisa dibaca. Pilih foto lain.');i.src=URL.createObjectURL(f)};
+$('f').onsubmit=async e=>{e.preventDefault();const d={id:edit?edit.id:Date.now(),foto};F.forEach(k=>d[k]=$(k).value.trim());
+try{await req(store('readwrite').put(d));data=data.filter(x=>x.id!==d.id).concat(d);say('Pelanggan tersimpan.');close_()}catch(x){say('Gagal menyimpan. Cek ruang penyimpanan HP.')}};
+</script></body></html>
